@@ -3,7 +3,7 @@
 
   var client = null;
   var supabaseConfig = {
-    url: 'https://ryeqywnunixqvdlosafs.supabase.co/rest/v1/',
+    url: 'https://ryeqywnunixqvdlosafs.supabase.co/',
     anonKey: 'sb_publishable_D4P7kJ0iOJ6VFJRS1EyMvw_D6fffP7k'
   };
 
