@@ -162,6 +162,33 @@ textarea{resize:vertical;min-height:90px}
 .password-reset[hidden]{display:none}
 .password-reset h2{margin-bottom:-5px}
 
+/* ---------- Privacy policy ---------- */
+.privacy-overlay{
+  position:fixed;inset:0;z-index:500;
+  display:grid;place-items:center;padding:24px;
+  background:rgba(15,23,42,.72);
+}
+.privacy-overlay[hidden]{display:none}
+.privacy-card{
+  width:min(100%,620px);max-height:calc(100vh - 48px);overflow:auto;
+  padding:30px;border-radius:22px;background:#ffffff;
+  border:1px solid var(--glass-border);box-shadow:0 24px 70px rgba(15,23,42,.35)
+}
+.privacy-content{
+  max-height:280px;overflow-y:auto;margin:20px 0;padding:18px;
+  border:1px solid var(--glass-border);border-radius:14px;background:#f8fafc;
+  color:#334155;font-size:.92rem
+}
+.privacy-content p + p{margin-top:12px}
+.privacy-consent{
+  display:flex;align-items:flex-start;gap:10px;padding:12px 0;
+  cursor:pointer;color:var(--text)
+}
+.privacy-consent input{
+  width:18px;height:18px;margin-top:2px;flex:0 0 auto;
+  accent-color:#84cc16
+}
+
 /* ---------- Ballot ---------- */
 .position-block{margin-bottom:28px}
 .position-block h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

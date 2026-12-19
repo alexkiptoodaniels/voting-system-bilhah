@@ -147,6 +147,21 @@
   function pageLogin() {
     var form = $('#loginForm');
     var pendingReset = false;
+    var pendingLoginResult = null;
+    var privacyPolicy = $('#privacyPolicy');
+    var privacyForm = $('#privacyPolicyForm');
+
+    function continueLogin(result) {
+      if (result.profile.must_reset) {
+        pendingReset = true;
+        form.hidden = true;
+        $('#passwordResetForm').hidden = false;
+        $('#newStudentPassword').focus();
+        return;
+      }
+      location.href = result.profile.role === 'admin' ? 'admin.html' : 'vote.html';
+    }
+
     $('#togglePw').onclick = function () {
       form.password.type = form.password.type === 'password' ? 'text' : 'password';
       this.textContent = form.password.type === 'password' ? 'Show' : 'Hide';
@@ -157,16 +172,35 @@
       error.textContent = '';
       try {
         var result = await window.NovaAuth.signIn(form.identifier.value, form.password.value);
-        if (result.profile.must_reset) {
-          pendingReset = true;
-          form.hidden = true;
-          $('#passwordResetForm').hidden = false;
-          $('#newStudentPassword').focus();
+        if (!result.profile.privacy_accepted_at) {
+          pendingLoginResult = result;
+          privacyPolicy.hidden = false;
+          $('#privacyConsent').focus();
           return;
         }
-        location.href = result.profile.role === 'admin' ? 'admin.html' : 'vote.html';
+        continueLogin(result);
       } catch (err) {
         error.textContent = err.message || 'Login failed.';
+      }
+    });
+    privacyForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var error = $('#privacyError');
+      var acceptButton = $('#privacyAcceptBtn');
+      error.textContent = '';
+      acceptButton.disabled = true;
+      try {
+        var profile = await window.NovaAuth.acceptPrivacyPolicy();
+        if (!profile || !profile.privacy_accepted_at) {
+          throw new Error('Your privacy acceptance could not be saved.');
+        }
+        pendingLoginResult.profile = profile;
+        privacyPolicy.hidden = true;
+        continueLogin(pendingLoginResult);
+      } catch (err) {
+        error.textContent = err.message || 'Could not save your privacy acceptance.';
+      } finally {
+        acceptButton.disabled = false;
       }
     });
     $('#passwordResetForm').addEventListener('submit', async function (event) {

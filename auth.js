@@ -119,6 +119,16 @@
     if (response.error) throw response.error;
   }
 
+  async function acceptPrivacyPolicy() {
+    var db = requireClient();
+    var response = await db.rpc('accept_privacy_policy');
+    if (response.error) throw response.error;
+    var sessionResponse = await db.auth.getSession();
+    if (sessionResponse.error) throw sessionResponse.error;
+    var user = sessionResponse.data.session && sessionResponse.data.session.user;
+    return user ? getProfile(user.id) : null;
+  }
+
   window.NovaAuth = {
     init: init,
     supabase: function () { return requireClient(); },
@@ -127,6 +137,7 @@
     getProfile: getProfile,
     signOut: signOut,
     updatePassword: updatePassword,
-    completePasswordReset: completePasswordReset
+    completePasswordReset: completePasswordReset,
+    acceptPrivacyPolicy: acceptPrivacyPolicy
   };
 })();

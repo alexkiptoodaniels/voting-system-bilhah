@@ -12,11 +12,15 @@ create table if not exists public.profiles (
   class_name text not null default '',
   email text not null,
   must_reset boolean not null default false,
+  privacy_accepted_at timestamptz,
   created_at timestamptz not null default now(),
   constraint profiles_student_id_unique unique (student_id),
   constraint profiles_username_unique unique (username),
   constraint profiles_email_unique unique (email)
 );
+
+alter table public.profiles
+add column if not exists privacy_accepted_at timestamptz;
 
 create table if not exists public.positions (
   id uuid primary key default gen_random_uuid(),
@@ -137,6 +141,31 @@ as $$
   update public.profiles
   set must_reset = false
   where id = auth.uid();
+$$;
+
+create or replace function public.accept_privacy_policy()
+returns timestamptz
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  accepted_at timestamptz;
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+
+  update public.profiles
+  set privacy_accepted_at = coalesce(privacy_accepted_at, now())
+  where id = auth.uid()
+  returning privacy_accepted_at into accepted_at;
+
+  if accepted_at is null then
+    raise exception 'Account profile is unavailable';
+  end if;
+  return accepted_at;
+end;
 $$;
 
 create or replace function public.cast_votes(p_picks jsonb)
@@ -271,6 +300,8 @@ for delete using (public.is_admin());
 
 grant execute on function public.lookup_login_identifier(text) to anon, authenticated;
 grant execute on function public.complete_password_reset() to authenticated;
+revoke all on function public.accept_privacy_policy() from public;
+grant execute on function public.accept_privacy_policy() to authenticated;
 grant execute on function public.cast_votes(jsonb) to authenticated;
 grant execute on function public.get_results() to anon, authenticated;
 grant select on public.profiles to authenticated;
