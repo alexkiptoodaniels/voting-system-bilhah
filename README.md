@@ -2,14 +2,13 @@
 
 ## Supabase configuration
 
-The app retrieves its Supabase settings from `/api/config`. On Vercel, add
-these project environment variables:
+The browser configuration is set directly in `auth.js`:
 
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
+- The Supabase project URL
+- The Supabase publishable/anon key
 
-Redeploy after adding or changing them. The values must be the project URL and
-anon/public key from the Supabase project settings.
+Only the publishable/anon key belongs in browser code. Never place a
+Supabase `service_role` key in this file or any other client-side code.
 
 Run the complete `schema.sql` in the Supabase SQL Editor before going live. It
 adds the `privacy_accepted_at` profile field and the secure privacy acceptance

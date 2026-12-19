@@ -2,7 +2,10 @@
   'use strict';
 
   var client = null;
-  var configPromise = null;
+  var supabaseConfig = {
+    url: 'https://ryeqywmunixqvdlosafs.supabase.co',
+    anonKey: 'sb_publishable_D4P7kJ0iOJ6VFJRS1EyMvw_D6fffP7k'
+  };
 
   function loadSupabaseLibrary() {
     if (window.supabase && window.supabase.createClient) return Promise.resolve();
@@ -17,26 +20,10 @@
     });
   }
 
-  function loadConfig() {
-    if (!configPromise) {
-      configPromise = fetch('/api/config', { headers: { Accept: 'application/json' } })
-        .then(function (response) {
-          if (!response.ok) throw new Error('Supabase configuration is unavailable.');
-          return response.json();
-        })
-        .then(function (config) {
-          if (!config.url || !config.anonKey) throw new Error('Supabase configuration is incomplete.');
-          return config;
-        });
-    }
-    return configPromise;
-  }
-
   async function init() {
     if (client) return client;
     await loadSupabaseLibrary();
-    var config = await loadConfig();
-    client = window.supabase.createClient(config.url, config.anonKey, {
+    client = window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
