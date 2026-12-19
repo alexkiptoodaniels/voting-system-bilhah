@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | Nova Vote</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body data-page="admin">
+  <header id="navbar"></header>
+
+  <main>
+    <div class="page-title">
+      <p class="eyebrow">Administrator</p>
+      <h1>Election <span class="accent">dashboard</span></h1>
+    </div>
+
+    <div id="adminRoot">
+      <div id="adminContent" style="display:none">
+
+        <!-- Overview -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="dashboard-heading">
+            <div>
+              <p class="eyebrow">Live overview</p>
+              <h2>Cooperative University Election</h2>
+              <p class="muted">Live vote tracking and automated counting by seat.</p>
+            </div>
+            <select id="seatSelect" aria-label="Choose election seat"></select>
+          </div>
+
+          <div class="dashboard-kpis">
+            <div class="card stat"><div class="num" id="statVoters">0</div><div class="lbl">Registered voters</div></div>
+            <div class="card stat"><div class="num" id="statVoted">0</div><div class="lbl">Voters who voted</div></div>
+            <div class="card stat"><div class="num" id="statTurnout">0%</div><div class="lbl">Turnout</div></div>
+            <div class="card stat"><div class="num" id="statPositions">0</div><div class="lbl">Election seats</div></div>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="card live-chart-card">
+              <div class="panel-heading">
+                <div><h2 id="chartTitle">Candidate comparison</h2><p class="muted">Candidates against each other</p></div>
+                <span class="live-badge"><i></i> Live</span>
+              </div>
+              <div class="chart-wrap">
+                <svg id="seatChart" viewBox="0 0 720 300" role="img" aria-label="Candidate vote comparison"></svg>
+              </div>
+              <p class="chart-foot"><span id="chartTotal">0 votes counted</span><span id="chartStatus">Election status: -</span></p>
+            </section>
+
+            <section class="card counting-card">
+              <div class="panel-heading">
+                <div><h2>Automated counting</h2><p class="muted">Current seat totals</p></div>
+                <span class="count-status"><i></i> Processing</span>
+              </div>
+              <div id="countingRows" class="counting-rows"></div>
+              <div class="counting-summary">
+                <span>Total counted</span><strong id="countingTotal">0</strong>
+              </div>
+              <div class="dashboard-actions">
+                <a class="btn" href="results.html">View public results</a>
+                <button class="btn danger" data-close-voting type="button">Close voting now</button>
+                <button class="btn danger" id="resetVotes" type="button">Clear all votes</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Voters -->
+        <section id="tab-voters" class="tab-panel">
+          <div class="card">
+            <h2>Users</h2>
+            <div class="voter-tools">
+              <form id="studentImportForm" class="import-panel">
+                <h3>Import students from Excel</h3>
+                <p class="muted">Upload .xlsx, .xls or .csv with Name, Student ID, Class and Email columns. Imported accounts start with the password configured on Vercel.</p>
+                <input type="file" id="studentImport" name="studentImport" accept=".xlsx,.xls,.csv" required>
+                <button class="btn" type="submit">Import students</button>
+                <button class="btn ghost" id="downloadTemplate" type="button">Download Excel template</button>
+              </form>
+              <form id="manualUserForm" class="manual-user-panel">
+                <h3>Add one student</h3>
+                <p class="muted">The account will start with the default password configured on Vercel.</p>
+                <div class="inline-form">
+                  <div class="field"><label for="manualName">Full name</label><input type="text" id="manualName" required></div>
+                  <div class="field"><label for="manualId">Student ID</label><input type="text" id="manualId" required></div>
+                  <div class="field"><label for="manualClass">Class / course</label><input type="text" id="manualClass"></div>
+                  <div class="field"><label for="manualEmail">Email</label><input type="email" id="manualEmail" required></div>
+                  <button class="btn" type="submit">Add student</button>
+                </div>
+              </form>
+            </div>
+            <div class="user-export-actions">
+              <button class="btn ghost" id="exportUsers" type="button">Export users to Excel</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Student ID</th><th>Class</th><th>Email</th><th>Status</th><th></th></tr></thead>
+                <tbody id="votersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Positions -->
+        <section id="tab-positions" class="tab-panel">
+          <div class="card">
+            <h2>Election positions</h2>
+            <form id="positionForm" class="inline-form">
+              <div class="field">
+                <label for="posName">New position</label>
+                <input type="text" id="posName" name="posName" placeholder="e.g. Library Prefect" required>
+              </div>
+              <button class="btn" type="submit">Add position</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Position</th><th>Candidates</th><th></th></tr></thead>
+                <tbody id="positionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Candidates -->
+        <section id="tab-candidates" class="tab-panel">
+          <div class="card">
+            <h2>Candidates</h2>
+            <form id="candidateForm" class="inline-form">
+              <div class="field">
+                <label for="candPosition">Position</label>
+                <select id="candPosition" name="candPosition"></select>
+              </div>
+              <div class="field">
+                <label for="candName">Candidate name</label>
+                <input type="text" id="candName" name="candName" placeholder="Full name" required>
+              </div>
+              <div class="field">
+                <label for="candManifesto">Manifesto (short)</label>
+                <input type="text" id="candManifesto" name="candManifesto" placeholder="One-line promise">
+              </div>
+              <button class="btn" type="submit">Add candidate</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Position</th><th>Manifesto</th><th></th></tr></thead>
+                <tbody id="candidatesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Schedule -->
+        <section id="tab-schedule" class="tab-panel">
+          <div class="card mid" style="margin:0">
+            <h2>Voting schedule</h2>
+            <p class="muted" style="margin-bottom:20px">Students can vote only between these two times. Results publish automatically after the end time. Votes cast so far: <strong id="totalVotes">0</strong></p>
+            <form id="scheduleForm">
+              <div class="row schedule-row">
+                <div class="field">
+                  <label>Voting starts</label>
+                  <div class="schedule-datetime">
+                    <input type="date" id="startDate" name="startDate" aria-label="Voting start date">
+                    <input type="time" id="startClock" name="startClock" step="60" aria-label="Voting start time">
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Voting ends</label>
+                  <div class="schedule-datetime">
+                    <input type="date" id="endDate" name="endDate" aria-label="Voting end date">
+                    <input type="time" id="endClock" name="endClock" step="60" aria-label="Voting end time">
+                  </div>
+                </div>
+              </div>
+              <div class="schedule-actions">
+                <button class="btn" type="submit">Save schedule</button>
+                <button class="btn danger" data-close-voting type="button">Close voting now</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Security -->
+        <section id="tab-security" class="tab-panel">
+          <div class="card narrow" style="margin:0">
+            <h2>Change admin password</h2>
+            <p class="muted" style="margin-bottom:20px">Use a strong password for the administrator account.</p>
+            <form id="passwordForm">
+              <div class="field">
+                <label for="newPassword">New password</label>
+                <input type="password" id="newPassword" name="newPassword" placeholder="Min. 8 characters" autocomplete="new-password">
+              </div>
+              <button class="btn block" type="submit">Update password</button>
+            </form>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

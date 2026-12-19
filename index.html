@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova Vote | Cooperative University Elections</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+  <header id="navbar"></header>
+
+  <main>
+    <section class="hero">
+      <div id="statusPill" class="status-pill"><i></i>Loading…</div>
+      <p class="eyebrow">Web-based student voting system</p>
+      <h1>Vote smart.<br><span class="accent">Elect fairly.</span></h1>
+      <p class="lead">A secure, fast and transparent way to run Cooperative University campus elections. Sign in with your student ID, cast your vote once, and watch results appear automatically.</p>
+      <p class="muted" style="margin-top:18px;font-size:.9rem">Election period: <span id="electionDates"></span></p>
+      <div class="btn-row">
+        <a class="btn" href="vote.html">Vote now</a>
+      </div>
+    </section>
+
+    <section class="section-gap">
+      <div class="page-title">
+        <p class="eyebrow">Why Nova Vote</p>
+        <h2 style="font-size:2rem">Built for fair campus elections</h2>
+      </div>
+      <div class="grid cols-3">
+        <div class="card"><span class="tag">SECURE</span><h3>Protected login</h3><p class="muted">Each student signs in with a unique ID and password. Passwords are stored hashed, never as plain text.</p></div>
+        <div class="card"><span class="tag">ONE VOTE</span><h3>No multiple voting</h3><p class="muted">The system checks eligibility and blocks a second vote for any position the moment it is recorded.</p></div>
+        <div class="card"><span class="tag">AUTOMATED</span><h3>Instant counting</h3><p class="muted">Votes are tallied automatically and results are generated without manual counting errors.</p></div>
+        <div class="card"><span class="tag">ADMIN TOOLS</span><h3>Full control</h3><p class="muted">Administrators manage voters, positions, candidates and the voting schedule from one dashboard.</p></div>
+        <div class="card"><span class="tag">TRANSPARENT</span><h3>Open results</h3><p class="muted">Results are published automatically after the election closes, with winners and percentages.</p></div>
+        <div class="card"><span class="tag">CONVENIENT</span><h3>Vote anywhere</h3><p class="muted">Works on phones, tablets and computers, so every eligible student can take part.</p></div>
+      </div>
+    </section>
+
+    <section class="section-gap">
+      <div class="page-title">
+        <p class="eyebrow">How it works</p>
+        <h2 style="font-size:2rem">Four simple steps</h2>
+      </div>
+      <div class="grid cols-4 steps">
+        <div class="card"><h3>Admin adds students</h3><p class="muted">The administrator imports or adds eligible student accounts.</p></div>
+        <div class="card"><h3>Log in</h3><p class="muted">Sign in securely when voting opens.</p></div>
+        <div class="card"><h3>Cast your vote</h3><p class="muted">Pick one candidate per position.</p></div>
+        <div class="card"><h3>See results</h3><p class="muted">Results appear once voting closes.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer"></footer>
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

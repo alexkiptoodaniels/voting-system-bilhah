@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | Nova Vote</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="login">
+  <header id="navbar"></header>
+
+  <main>
+    <div class="page-title">
+      <p class="eyebrow">Secure login</p>
+      <h1>Welcome <span class="accent">back</span></h1>
+      <p class="lead">Sign in to cast your vote or manage the election.</p>
+    </div>
+
+    <div class="card narrow">
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="identifier" id="idLabel">Student ID or admin username</label>
+          <input type="text" id="identifier" name="identifier" placeholder="e.g. STU/2026/001 or admin" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="password" name="password" placeholder="Min. 8 characters" autocomplete="current-password">
+            <button type="button" id="togglePw">Show</button>
+          </div>
+        </div>
+        <div class="form-error" id="formError"></div>
+        <button class="btn block" type="submit">Log in</button>
+      </form>
+      <form id="passwordResetForm" class="password-reset" hidden novalidate>
+        <h2>Reset your password</h2>
+        <p class="muted">This is your first login. Choose a new password to continue.</p>
+        <div class="field">
+          <label for="newStudentPassword">New password</label>
+          <input type="password" id="newStudentPassword" minlength="8" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="confirmStudentPassword">Confirm password</label>
+          <input type="password" id="confirmStudentPassword" minlength="8" autocomplete="new-password" required>
+        </div>
+        <div class="form-error" id="resetError"></div>
+        <button class="btn block" type="submit">Set new password</button>
+      </form>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
